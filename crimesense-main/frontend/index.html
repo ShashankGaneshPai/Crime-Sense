@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>CrimeSense · Bengaluru Crime Intelligence Platform</title>
+
+<!-- Leaflet -->
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin=""/>
+<link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css" crossorigin=""/>
+<link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css" crossorigin=""/>
+
+<!-- Fonts: Syne (display) + DM Sans (body) -->
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&display=swap" rel="stylesheet"/>
+
+<!-- Chart.js -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+
+<link rel="stylesheet" href="css/main.css"/>
+</head>
+<body>
+
+<!-- ── Ambient atmosphere ───────────────────────────────────────────────────── -->
+<div class="ambient" aria-hidden="true">
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+  <div class="orb orb-3"></div>
+  <div class="grid-overlay"></div>
+</div>
+
+<!-- ── Mobile overlay ──────────────────────────────────────────────────────── -->
+<div class="sidebar-overlay" id="sidebar-overlay" onclick="closeMobileSidebar()"></div>
+
+<!-- ═══════════════════════ SIDEBAR ════════════════════════════════════════ -->
+<aside class="sidebar" id="sidebar" role="navigation">
+  <div class="sidebar-brand">
+    <div class="brand-icon">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+        <path d="M12 2L3 7v5c0 5.25 3.75 10.15 9 11.25C17.25 22.15 21 17.25 21 12V7L12 2Z" fill="url(#bGrad)"/>
+        <defs><linearGradient id="bGrad" x1="3" y1="2" x2="21" y2="23">
+          <stop offset="0%" stop-color="#ff6b35"/><stop offset="100%" stop-color="#f7c59f"/>
+        </linearGradient></defs>
+        <path d="M9 12l2 2 4-4" stroke="#0a0f1e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </div>
+    <div class="brand-text">
+      <span class="brand-name">CrimeSense</span>
+      <span class="brand-sub">Bengaluru · v2.0</span>
+    </div>
+  </div>
+
+  <div class="live-status">
+    <span class="pulse-ring"></span>
+    <span class="pulse-dot"></span>
+    <span class="live-label">LIVE · ML Pipeline Active</span>
+  </div>
+
+  <nav class="sidebar-nav">
+    <div class="nav-label-group">MAIN</div>
+    <a class="nav-item active" data-page="dashboard" onclick="navigate('dashboard',this)">
+      <svg class="ni" viewBox="0 0 20 20" fill="currentColor"><path d="M3 4a1 1 0 000 2h.01a1 1 0 000-2H3zm3.5 0a1 1 0 000 2h7a1 1 0 000-2h-7zM3 9a1 1 0 000 2h.01a1 1 0 000-2H3zm3.5 0a1 1 0 000 2h7a1 1 0 000-2h-7zM3 14a1 1 0 000 2h.01a1 1 0 000-2H3zm3.5 0a1 1 0 000 2h7a1 1 0 000-2h-7z"/></svg>
+      <span>Overview</span>
+    </a>
+    <a class="nav-item" data-page="map" onclick="navigate('map',this)">
+      <svg class="ni" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M5.05 4.05a7 7 0 119.9 9.9L10 18.9l-4.95-4.95a7 7 0 010-9.9zM10 11a2 2 0 100-4 2 2 0 000 4z" clip-rule="evenodd"/></svg>
+      <span>Crime Map</span>
+      <span class="nav-badge live">Live</span>
+    </a>
+    <a class="nav-item" data-page="predict" onclick="navigate('predict',this)">
+      <svg class="ni" viewBox="0 0 20 20" fill="currentColor"><path d="M11 3a1 1 0 10-2 0v1a1 1 0 102 0V3zM15.657 5.757a1 1 0 00-1.414-1.414l-.707.707a1 1 0 001.414 1.414l.707-.707zM18 10a1 1 0 01-1 1h-1a1 1 0 110-2h1a1 1 0 011 1zM5.05 6.464A1 1 0 106.464 5.05l-.707-.707a1 1 0 00-1.414 1.414l.707.707zM5 10a1 1 0 01-1 1H3a1 1 0 110-2h1a1 1 0 011 1z"/></svg>
+      <span>ML Prediction</span>
+      <span class="nav-badge ml">ML</span>
+    </a>
+    <div class="nav-label-group">INTELLIGENCE</div>
+    <a class="nav-item" data-page="analytics" onclick="navigate('analytics',this)">
+      <svg class="ni" viewBox="0 0 20 20" fill="currentColor"><path d="M2 11a1 1 0 011-1h2a1 1 0 011 1v5a1 1 0 01-1 1H3a1 1 0 01-1-1v-5zM8 7a1 1 0 011-1h2a1 1 0 011 1v9a1 1 0 01-1 1H9a1 1 0 01-1-1V7zM14 4a1 1 0 011-1h2a1 1 0 011 1v12a1 1 0 01-1 1h-2a1 1 0 01-1-1V4z"/></svg>
+      <span>Analytics</span>
+    </a>
+    <a class="nav-item" data-page="models" onclick="navigate('models',this)">
+      <svg class="ni" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M6.267 3.455a3.066 3.066 0 001.745-.723 3.066 3.066 0 013.976 0 3.066 3.066 0 001.745.723 3.066 3.066 0 012.812 2.812c.051.643.304 1.254.723 1.745a3.066 3.066 0 010 3.976 3.066 3.066 0 00-.723 1.745 3.066 3.066 0 01-2.812 2.812 3.066 3.066 0 00-1.745.723 3.066 3.066 0 01-3.976 0 3.066 3.066 0 00-1.745-.723 3.066 3.066 0 01-2.812-2.812 3.066 3.066 0 00-.723-1.745 3.066 3.066 0 010-3.976 3.066 3.066 0 00.723-1.745 3.066 3.066 0 012.812-2.812zm7.44 5.252a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>
+      <span>ML Models</span>
+    </a>
+    <a class="nav-item" data-page="bigdata" onclick="navigate('bigdata',this)">
+      <svg class="ni" viewBox="0 0 20 20" fill="currentColor"><path d="M3 12v3c0 1.657 3.134 3 7 3s7-1.343 7-3v-3c0 1.657-3.134 3-7 3s-7-1.343-7-3z"/><path d="M3 7v3c0 1.657 3.134 3 7 3s7-1.343 7-3V7c0 1.657-3.134 3-7 3S3 8.657 3 7z"/><path d="M17 5c0 1.657-3.134 3-7 3S3 6.657 3 5s3.134-3 7-3 7 1.343 7 3z"/></svg>
+      <span>Big Data</span>
+    </a>
+  </nav>
+
+  <div class="sidebar-footer">
+    <div class="model-chip">
+      <span class="model-dot"></span>
+      <span id="active-model-name">Gradient Boosting</span>
+    </div>
+    <div class="accuracy-row">
+      <span class="acc-label">CV Accuracy</span>
+      <span class="acc-val" id="model-accuracy-display">99.95%</span>
+    </div>
+  </div>
+
+  <button class="collapse-btn" id="collapse-btn" onclick="toggleSidebar()" aria-label="Toggle sidebar">‹</button>
+</aside>
+
+<!-- ═══════════════════════ MAIN ════════════════════════════════════════════ -->
+<main class="main" id="main">
+
+  <!-- Topbar -->
+  <header class="topbar">
+    <div class="topbar-left">
+      <button class="hamburger" onclick="toggleSidebar()" aria-label="Menu">
+        <span></span><span></span><span></span>
+      </button>
+      <h1 class="topbar-title" id="topbar-title">Overview</h1>
+      <div class="topbar-breadcrumb" id="topbar-crumb">Dashboard</div>
+    </div>
+    <div class="topbar-right">
+      <div class="stream-indicator" id="stream-indicator">
+        <span class="stream-dot"></span>
+        <span class="stream-text">Stream: <strong id="stream-count">0</strong> events</span>
+      </div>
+      <div class="topbar-time" id="topbar-time"></div>
+      <button class="theme-btn" id="theme-btn" onclick="toggleTheme()">☀️</button>
+    </div>
+  </header>
+
+  <!-- ══════════════════ PAGE: DASHBOARD ══════════════════════════════════ -->
+  <section class="page active" id="page-dashboard">
+    <div class="page-inner">
+
+      <!-- KPI row -->
+      <div class="kpi-grid">
+        <div class="kpi-card critical" data-animate>
+          <div class="kpi-icon">🚨</div>
+          <div class="kpi-body">
+            <div class="kpi-val" id="kpi-total">4,000</div>
+            <div class="kpi-label">Total Crimes (Dataset)</div>
+            <div class="kpi-delta up">↑ 4000 records · ML-trained</div>
+          </div>
+        </div>
+        <div class="kpi-card high" data-animate>
+          <div class="kpi-icon">🔴</div>
+          <div class="kpi-body">
+            <div class="kpi-val" id="kpi-open">441</div>
+            <div class="kpi-label">Critical Risk Zones</div>
+            <div class="kpi-delta">Koramangala · BTM · MG Rd</div>
+          </div>
+        </div>
+        <div class="kpi-card medium" data-animate>
+          <div class="kpi-icon">🤖</div>
+          <div class="kpi-body">
+            <div class="kpi-val" id="kpi-accuracy">99.95%</div>
+            <div class="kpi-label">Model CV Accuracy</div>
+            <div class="kpi-delta up">Gradient Boosting · 5-fold CV</div>
+          </div>
+        </div>
+        <div class="kpi-card low" data-animate>
+          <div class="kpi-icon">⚡</div>
+          <div class="kpi-body">
+            <div class="kpi-val" id="kpi-stream">Live</div>
+            <div class="kpi-label">Stream Pipeline</div>
+            <div class="kpi-delta">Kafka-style · SSE events</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Charts row -->
+      <div class="charts-row">
+        <div class="chart-card wide" data-animate>
+          <div class="card-header">
+            <h3>Crime Distribution by Hour</h3>
+            <span class="card-tag">ML Feature Analysis</span>
+          </div>
+          <div class="chart-wrap"><canvas id="hourChart"></canvas></div>
+        </div>
+        <div class="chart-card" data-animate>
+          <div class="card-header">
+            <h3>Risk Level Breakdown</h3>
+            <span class="card-tag">4,000 Records</span>
+          </div>
+          <div class="chart-wrap"><canvas id="riskChart"></canvas></div>
+        </div>
+      </div>
+
+      <!-- Area + Type row -->
+      <div class="charts-row">
+        <div class="chart-card" data-animate>
+          <div class="card-header">
+            <h3>Top Crime Types</h3>
+            <span class="card-tag">Frequency</span>
+          </div>
+          <div class="chart-wrap"><canvas id="typeChart"></canvas></div>
+        </div>
+        <div class="chart-card wide" data-animate>
+          <div class="card-header">
+            <h3>Crimes by Area (Top 10)</h3>
+            <span class="card-tag">Hotspot Analysis</span>
+          </div>
+          <div class="chart-wrap"><canvas id="areaChart"></canvas></div>
+        </div>
+      </div>
+
+      <!-- Stream feed -->
+      <div class="section-row" data-animate>
+        <div class="stream-feed-card">
+          <div class="card-header">
+            <h3>🌊 Real-Time Crime Stream</h3>
+            <span class="card-tag kafka">Kafka-style SSE</span>
+          </div>
+          <div class="stream-feed" id="stream-feed"></div>
+        </div>
+        <div class="arch-card">
+          <div class="card-header"><h3>System Architecture</h3></div>
+          <div class="arch-diagram" id="arch-diagram">
+            <div class="arch-layer frontend">
+              <span class="arch-icon">🖥️</span>
+              <span>Frontend (HTML/CSS/JS)</span>
+              <span class="arch-sub">Leaflet · Chart.js</span>
+            </div>
+            <div class="arch-arrow">↕ REST / SSE</div>
+            <div class="arch-layer api">
+              <span class="arch-icon">⚡</span>
+              <span>FastAPI Backend</span>
+              <span class="arch-sub">/predict · /crimes · /stream</span>
+            </div>
+            <div class="arch-arrow">↕ Pipeline</div>
+            <div class="arch-layer ml">
+              <span class="arch-icon">🤖</span>
+              <span>ML Pipeline</span>
+              <span class="arch-sub">RF · GBM · LogReg</span>
+            </div>
+            <div class="arch-arrow">↕ Batch / Stream</div>
+            <div class="arch-layer data">
+              <span class="arch-icon">🗄️</span>
+              <span>Data Layer</span>
+              <span class="arch-sub">CSV · PySpark · Kafka SSE</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ══════════════════ PAGE: MAP ════════════════════════════════════════ -->
+  <section class="page map-page" id="page-map">
+    <div class="map-layout">
+      <!-- Map -->
+      <div class="map-container-wrap">
+        <div id="crimeMap" class="leaflet-map"></div>
+        <!-- Map controls overlay -->
+        <div class="map-toolbar">
+          <select class="map-select" id="mapFilterType" onchange="applyMapFilters()">
+            <option value="all">All Crime Types</option>
+            <option value="Theft">Theft</option>
+            <option value="Vehicle Theft">Vehicle Theft</option>
+            <option value="Chain Snatching">Chain Snatching</option>
+            <option value="Assault">Assault</option>
+            <option value="Cybercrime">Cybercrime</option>
+            <option value="Robbery">Robbery</option>
+            <option value="Fraud">Fraud</option>
+          </select>
+          <select class="map-select" id="mapFilterRisk" onchange="applyMapFilters()">
+            <option value="all">All Risk Levels</option>
+            <option value="CRITICAL">Critical</option>
+            <option value="HIGH">High</option>
+            <option value="MEDIUM">Medium</option>
+            <option value="LOW">Low</option>
+          </select>
+          <button class="map-btn" id="heatmap-btn" onclick="toggleHeatmap()">🔥 Heatmap</button>
+          <button class="map-btn" id="cluster-btn" onclick="toggleCluster()">📍 Cluster</button>
+        </div>
+        <!-- Map stats overlay -->
+        <div class="map-stats-overlay">
+          <div class="ms-item"><span class="ms-val" id="ms-total">—</span><span class="ms-lab">Shown</span></div>
+          <div class="ms-item"><span class="ms-val" id="ms-critical">—</span><span class="ms-lab">Critical</span></div>
+          <div class="ms-item"><span class="ms-val" id="ms-high">—</span><span class="ms-lab">High Risk</span></div>
+        </div>
+      </div>
+      <!-- Map sidebar -->
+      <div class="map-sidebar">
+        <div class="map-card">
+          <h4>Crime Feed</h4>
+          <div class="feed-list" id="feed-list"></div>
+        </div>
+        <div class="map-card">
+          <h4>Legend</h4>
+          <div class="legend-items" id="legend-items"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════════════ PAGE: ML PREDICTION ══════════════════════════════ -->
+  <section class="page" id="page-predict">
+    <div class="page-inner">
+      <div class="predict-grid">
+
+        <!-- Input panel -->
+        <div class="predict-input-card" data-animate>
+          <div class="card-header">
+            <h3>🤖 ML Crime Prediction Engine</h3>
+            <span class="card-tag ml">Gradient Boosting · 99.95% CV</span>
+          </div>
+
+          <div class="input-map-wrap">
+            <div id="predictMap" class="leaflet-map predict-map"></div>
+            <div class="input-map-hint">Click map to set coordinates</div>
+          </div>
+
+          <div class="input-group-row">
+            <div class="input-group">
+              <label>Latitude</label>
+              <input type="number" id="pred-lat" value="12.9352" step="0.0001" oninput="syncPredPin()"/>
+            </div>
+            <div class="input-group">
+              <label>Longitude</label>
+              <input type="number" id="pred-lon" value="77.6245" step="0.0001" oninput="syncPredPin()"/>
+            </div>
+          </div>
+
+          <div class="input-group">
+            <label>Hour of Day: <strong id="pred-hour-disp">22:00</strong> <em id="hour-period">Night 🌙</em></label>
+            <input type="range" id="pred-hour" min="0" max="23" value="22" oninput="updateHourDisplay(this.value)" class="range-input"/>
+          </div>
+
+          <div class="input-group-row">
+            <div class="input-group">
+              <label>Day of Week</label>
+              <select id="pred-dow">
+                <option value="0">Monday</option><option value="1">Tuesday</option>
+                <option value="2">Wednesday</option><option value="3">Thursday</option>
+                <option value="4">Friday</option><option value="5" selected>Saturday</option>
+                <option value="6">Sunday</option>
+              </select>
+            </div>
+            <div class="input-group">
+              <label>Month</label>
+              <select id="pred-month">
+                <option value="1">January</option><option value="2">February</option>
+                <option value="3">March</option><option value="4">April</option>
+                <option value="5">May</option><option value="6">June</option>
+                <option value="7">July</option><option value="8">August</option>
+                <option value="9">September</option><option value="10">October</option>
+                <option value="11">November</option><option value="12" selected>December</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="input-group">
+            <label>Crime Context (optional)</label>
+            <select id="pred-crime-type">
+              <option value="">— Auto Predict —</option>
+              <option>Theft</option><option>Vehicle Theft</option>
+              <option>Chain Snatching</option><option>Assault</option>
+              <option>Robbery</option><option>Cybercrime</option>
+              <option>Fraud</option><option>Burglary</option>
+            </select>
+          </div>
+
+          <button class="predict-btn" onclick="runMLPrediction()">
+            <span>▶ Run ML Prediction</span>
+          </button>
+        </div>
+
+        <!-- Results panel -->
+        <div class="predict-results-card" id="pred-result" data-animate>
+          <div class="card-header">
+            <h3>Prediction Results</h3>
+            <span class="card-tag" id="res-model-tag">Awaiting input…</span>
+          </div>
+
+          <!-- Risk meter -->
+          <div class="risk-meter-wrap">
+            <div class="risk-meter" id="risk-meter">
+              <div class="risk-arc">
+                <svg viewBox="0 0 200 110" class="arc-svg">
+                  <path d="M 10 100 A 90 90 0 0 1 190 100" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="14" stroke-linecap="round"/>
+                  <path id="arc-fill" d="M 10 100 A 90 90 0 0 1 190 100" fill="none" stroke="#10b981" stroke-width="14" stroke-linecap="round" stroke-dasharray="283" stroke-dashoffset="283"/>
+                </svg>
+                <div class="arc-center">
+                  <div class="arc-pct" id="arc-pct">0%</div>
+                  <div class="arc-label" id="arc-risk-label">—</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Risk pill + crime -->
+          <div class="result-headline">
+            <span class="risk-pill" id="res-risk-pill">—</span>
+            <span class="top-crime" id="res-crime">—</span>
+          </div>
+
+          <!-- Confidence bar -->
+          <div class="conf-section">
+            <div class="conf-header">
+              <span>ML Confidence</span>
+              <span id="conf-pct">—</span>
+            </div>
+            <div class="conf-track"><div class="conf-bar" id="conf-bar" style="width:0%"></div></div>
+          </div>
+
+          <!-- Detail grid -->
+          <div class="result-detail-grid" id="result-details"></div>
+
+          <!-- Crime probability bars -->
+          <div class="crime-probs" id="crime-probs">
+            <h4>Crime Type Probabilities</h4>
+            <div id="crime-prob-bars"></div>
+          </div>
+
+          <!-- Feature importance mini-chart -->
+          <div class="fi-section" id="fi-section">
+            <h4>Feature Importance</h4>
+            <div class="fi-bars" id="fi-bars"></div>
+          </div>
+
+          <!-- Safety advice -->
+          <div class="advice-box" id="result-advice"></div>
+
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════════════ PAGE: ANALYTICS ══════════════════════════════════ -->
+  <section class="page" id="page-analytics">
+    <div class="page-inner">
+      <div class="analytics-header" data-animate>
+        <h2>Advanced Crime Analytics</h2>
+        <p>Powered by 4,000-record dataset with time series, hotspot, and comparative analysis</p>
+      </div>
+      <div class="charts-row" data-animate>
+        <div class="chart-card wide">
+          <div class="card-header"><h3>Crime Trend by Hour (All Types)</h3><span class="card-tag">Time Series</span></div>
+          <div class="chart-wrap"><canvas id="trendChart"></canvas></div>
+        </div>
+        <div class="chart-card">
+          <div class="card-header"><h3>Day Period Distribution</h3><span class="card-tag">Temporal</span></div>
+          <div class="chart-wrap"><canvas id="periodChart"></canvas></div>
+        </div>
+      </div>
+      <div class="charts-row" data-animate>
+        <div class="chart-card">
+          <div class="card-header"><h3>7-Day Crime Forecast</h3><span class="card-tag">ML Forecast</span></div>
+          <div class="chart-wrap"><canvas id="forecastChart"></canvas></div>
+        </div>
+        <div class="chart-card wide">
+          <div class="card-header"><h3>Area vs Crime Type Heatmap</h3><span class="card-tag">Matrix Analysis</span></div>
+          <div class="chart-wrap heatmap-wrap"><canvas id="heatmapChart"></canvas></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════════════ PAGE: ML MODELS ══════════════════════════════════ -->
+  <section class="page" id="page-models">
+    <div class="page-inner">
+      <div class="analytics-header" data-animate>
+        <h2>ML Model Comparison</h2>
+        <p>Training results for Random Forest, Gradient Boosting &amp; Logistic Regression on 4,000×5 crime dataset</p>
+      </div>
+
+      <!-- Model cards -->
+      <div class="model-cards" data-animate>
+        <div class="model-card best">
+          <div class="model-badge">⭐ Best</div>
+          <div class="model-name">Gradient Boosting</div>
+          <div class="model-metrics">
+            <div class="mm"><span class="mm-val">100%</span><span class="mm-lab">Test Accuracy</span></div>
+            <div class="mm"><span class="mm-val">99.95%</span><span class="mm-lab">CV Mean</span></div>
+            <div class="mm"><span class="mm-val">±0.06%</span><span class="mm-lab">CV Std Dev</span></div>
+          </div>
+          <div class="model-params">n_estimators=100 · max_depth=5 · lr=0.1</div>
+        </div>
+        <div class="model-card">
+          <div class="model-name">Random Forest</div>
+          <div class="model-metrics">
+            <div class="mm"><span class="mm-val">98.38%</span><span class="mm-lab">Test Accuracy</span></div>
+            <div class="mm"><span class="mm-val">97.85%</span><span class="mm-lab">CV Mean</span></div>
+            <div class="mm"><span class="mm-val">±0.37%</span><span class="mm-lab">CV Std Dev</span></div>
+          </div>
+          <div class="model-params">n_estimators=150 · max_depth=10</div>
+        </div>
+        <div class="model-card baseline">
+          <div class="model-badge dim">Baseline</div>
+          <div class="model-name">Logistic Regression</div>
+          <div class="model-metrics">
+            <div class="mm"><span class="mm-val">59.25%</span><span class="mm-lab">Test Accuracy</span></div>
+            <div class="mm"><span class="mm-val">58.55%</span><span class="mm-lab">CV Mean</span></div>
+            <div class="mm"><span class="mm-val">±0.80%</span><span class="mm-lab">CV Std Dev</span></div>
+          </div>
+          <div class="model-params">max_iter=500 · StandardScaler</div>
+        </div>
+      </div>
+
+      <div class="charts-row" data-animate>
+        <div class="chart-card">
+          <div class="card-header"><h3>Model Accuracy Comparison</h3></div>
+          <div class="chart-wrap"><canvas id="modelCompChart"></canvas></div>
+        </div>
+        <div class="chart-card wide">
+          <div class="card-header"><h3>Feature Importance (Gradient Boosting)</h3></div>
+          <div class="chart-wrap"><canvas id="featureChart"></canvas></div>
+        </div>
+      </div>
+
+      <!-- ML Pipeline -->
+      <div class="pipeline-card" data-animate>
+        <div class="card-header"><h3>ML Pipeline Flow</h3><span class="card-tag">End-to-End</span></div>
+        <div class="pipeline">
+          <div class="pipe-step">
+            <div class="pipe-icon">📥</div>
+            <div class="pipe-label">Raw Data</div>
+            <div class="pipe-sub">4000 × 5 CSV</div>
+          </div>
+          <div class="pipe-arrow">→</div>
+          <div class="pipe-step">
+            <div class="pipe-icon">🔧</div>
+            <div class="pipe-label">Preprocessing</div>
+            <div class="pipe-sub">Label Encode · Normalize · Feature Eng.</div>
+          </div>
+          <div class="pipe-arrow">→</div>
+          <div class="pipe-step">
+            <div class="pipe-icon">✂️</div>
+            <div class="pipe-label">Train / Test Split</div>
+            <div class="pipe-sub">80% / 20% · Stratified</div>
+          </div>
+          <div class="pipe-arrow">→</div>
+          <div class="pipe-step">
+            <div class="pipe-icon">🤖</div>
+            <div class="pipe-label">Model Training</div>
+            <div class="pipe-sub">RF · GBM · LogReg</div>
+          </div>
+          <div class="pipe-arrow">→</div>
+          <div class="pipe-step">
+            <div class="pipe-icon">📊</div>
+            <div class="pipe-label">5-Fold CV</div>
+            <div class="pipe-sub">Cross Validation</div>
+          </div>
+          <div class="pipe-arrow">→</div>
+          <div class="pipe-step active">
+            <div class="pipe-icon">🚀</div>
+            <div class="pipe-label">Deploy Best</div>
+            <div class="pipe-sub">Gradient Boosting</div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ══════════════════ PAGE: BIG DATA ═══════════════════════════════════ -->
+  <section class="page" id="page-bigdata">
+    <div class="page-inner">
+      <div class="analytics-header" data-animate>
+        <h2>Big Data Architecture</h2>
+        <p>Apache Spark · Kafka Streaming · HDFS-style Storage · Real-time Pipeline</p>
+      </div>
+
+      <div class="bigdata-grid" data-animate>
+        <div class="bd-card spark">
+          <div class="bd-icon">⚡</div>
+          <h3>Apache Spark (PySpark)</h3>
+          <p>Distributed processing for large crime datasets. Used for batch feature engineering, aggregation, and ML training at scale.</p>
+          <div class="bd-code">
+<pre>spark = SparkSession.builder\
+  .appName("CrimeSense")\
+  .getOrCreate()
+
+df = spark.read.csv("crimes.csv")
+df.groupBy("area").count().show()</pre>
+          </div>
+          <div class="bd-badge">Batch Processing</div>
+        </div>
+
+        <div class="bd-card kafka">
+          <div class="bd-icon">🌊</div>
+          <h3>Kafka-Style Streaming</h3>
+          <p>Real-time crime event stream simulated with Server-Sent Events (SSE). Mimics Kafka producer-consumer topology.</p>
+          <div class="bd-code">
+<pre>@app.get("/stream/crimes")
+async def stream():
+  async def gen():
+    for event in crime_events:
+      yield f"data: {json.dumps(event)}\n\n"
+      await asyncio.sleep(1)
+  return StreamingResponse(gen())</pre>
+          </div>
+          <div class="bd-badge stream">Real-Time Stream</div>
+        </div>
+
+        <div class="bd-card hdfs">
+          <div class="bd-icon">🗄️</div>
+          <h3>Storage Layer</h3>
+          <p>CSV/JSON local storage simulating HDFS partitioned by area and date. MongoDB-ready schema design.</p>
+          <div class="bd-code">
+<pre># HDFS-style partitioning
+df.to_csv("crimes/area=Koramangala/
+           date=2024-04/data.csv")
+
+# MongoDB schema
+{ lat, lon, hour, crime_type, 
+  area, risk_level, timestamp }</pre>
+          </div>
+          <div class="bd-badge storage">HDFS Simulated</div>
+        </div>
+
+        <div class="bd-card api">
+          <div class="bd-icon">🔌</div>
+          <h3>FastAPI Backend</h3>
+          <p>High-performance async REST API serving ML predictions, filtered crime data, and analytics aggregations.</p>
+          <div class="bd-code">
+<pre>POST /predict   → ML risk score
+GET  /crimes    → filtered dataset
+GET  /analytics → aggregations
+GET  /stream    → SSE event stream
+GET  /health    → system status</pre>
+          </div>
+          <div class="bd-badge api">REST + SSE</div>
+        </div>
+      </div>
+
+      <!-- Data flow diagram -->
+      <div class="dataflow-card" data-animate>
+        <div class="card-header"><h3>End-to-End Data Flow</h3></div>
+        <div class="dataflow">
+          <div class="df-node source"><span>📱 IoT / Police Reports</span></div>
+          <div class="df-edge">→</div>
+          <div class="df-node kafka"><span>🌊 Kafka Topics</span></div>
+          <div class="df-edge">→</div>
+          <div class="df-node spark"><span>⚡ Spark Streaming</span></div>
+          <div class="df-edge">→</div>
+          <div class="df-node storage"><span>🗄️ HDFS / MongoDB</span></div>
+          <div class="df-edge">↕</div>
+          <div class="df-node ml"><span>🤖 ML Training</span></div>
+          <div class="df-edge">→</div>
+          <div class="df-node api"><span>⚡ FastAPI</span></div>
+          <div class="df-edge">→</div>
+          <div class="df-node ui"><span>🖥️ Dashboard</span></div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+</main>
+
+<!-- Scripts -->
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+<script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js" crossorigin=""></script>
+<script src="https://unpkg.com/leaflet.heat@0.2.0/dist/leaflet-heat.js"></script>
+<script src="js/data.js"></script>
+<script src="js/maps.js"></script>
+<script src="js/charts.js"></script>
+<script src="js/predict.js"></script>
+<script src="js/app.js"></script>
+
+</body>
+</html>

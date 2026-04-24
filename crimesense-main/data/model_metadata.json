@@ -1,0 +1,291 @@
+{
+  "version": "2.0",
+  "best_model": "Gradient Boosting",
+  "model_comparison": {
+    "Random Forest": {
+      "accuracy": 98.38,
+      "cv_mean": 97.85,
+      "cv_std": 0.37
+    },
+    "Gradient Boosting": {
+      "accuracy": 100.0,
+      "cv_mean": 99.95,
+      "cv_std": 0.06
+    },
+    "Logistic Regression": {
+      "accuracy": 59.25,
+      "cv_mean": 58.55,
+      "cv_std": 0.8
+    }
+  },
+  "feature_names": [
+    "lat_norm",
+    "lon_norm",
+    "sin_hour",
+    "cos_hour",
+    "is_night",
+    "crime_type_enc",
+    "area_enc"
+  ],
+  "feature_importance": {
+    "lat_norm": 0.2786442381979786,
+    "lon_norm": 0.23709518614974776,
+    "sin_hour": 2.5343840079888633e-05,
+    "cos_hour": 0.00028886184298090504,
+    "is_night": 1.0958946376690858e-06,
+    "crime_type_enc": 0.0012257115948973102,
+    "area_enc": 0.4827195624796778
+  },
+  "label_classes": [
+    "CRITICAL",
+    "HIGH",
+    "LOW",
+    "MEDIUM"
+  ],
+  "crime_type_classes": [
+    "Assault",
+    "Burglary",
+    "Chain Snatching",
+    "Cybercrime",
+    "Domestic Violence",
+    "Drug Offence",
+    "Eve Teasing",
+    "Fraud",
+    "Hit and Run",
+    "Kidnapping",
+    "Robbery",
+    "Theft",
+    "Trespassing",
+    "Vandalism",
+    "Vehicle Theft"
+  ],
+  "area_classes": [
+    "BTM Layout",
+    "Bellandur",
+    "Domlur",
+    "Electronic City",
+    "HSR Layout",
+    "Hebbal",
+    "Indiranagar",
+    "JP Nagar",
+    "Jayanagar",
+    "KR Puram",
+    "Koramangala",
+    "MG Road",
+    "Malleshwaram",
+    "Marathahalli",
+    "Rajajinagar",
+    "Shivajinagar",
+    "Silk Board",
+    "Ulsoor",
+    "Whitefield",
+    "Yelahanka"
+  ],
+  "area_stats": [
+    {
+      "area": "BTM Layout",
+      "avg_lat": 12.91604226911315,
+      "avg_lon": 77.6110586207951,
+      "risk": "HIGH",
+      "crime_count": 327
+    },
+    {
+      "area": "Bellandur",
+      "avg_lat": 12.925612301204819,
+      "avg_lon": 77.67583987349398,
+      "risk": "MEDIUM",
+      "crime_count": 166
+    },
+    {
+      "area": "Domlur",
+      "avg_lat": 12.958508352941177,
+      "avg_lon": 77.63970887058824,
+      "risk": "MEDIUM",
+      "crime_count": 170
+    },
+    {
+      "area": "Electronic City",
+      "avg_lat": 12.837776364864865,
+      "avg_lon": 77.67774927027027,
+      "risk": "LOW",
+      "crime_count": 74
+    },
+    {
+      "area": "HSR Layout",
+      "avg_lat": 12.912756432291667,
+      "avg_lon": 77.64649998958333,
+      "risk": "MEDIUM",
+      "crime_count": 192
+    },
+    {
+      "area": "Hebbal",
+      "avg_lat": 13.034829030000001,
+      "avg_lon": 77.59934351,
+      "risk": "LOW",
+      "crime_count": 100
+    },
+    {
+      "area": "Indiranagar",
+      "avg_lat": 12.977592552380953,
+      "avg_lon": 77.64030622539683,
+      "risk": "HIGH",
+      "crime_count": 315
+    },
+    {
+      "area": "JP Nagar",
+      "avg_lat": 12.909200182741117,
+      "avg_lon": 77.58566130456852,
+      "risk": "MEDIUM",
+      "crime_count": 197
+    },
+    {
+      "area": "Jayanagar",
+      "avg_lat": 12.929664962025317,
+      "avg_lon": 77.57976239240506,
+      "risk": "LOW",
+      "crime_count": 79
+    },
+    {
+      "area": "KR Puram",
+      "avg_lat": 13.011490218181818,
+      "avg_lon": 77.69375521818182,
+      "risk": "MEDIUM",
+      "crime_count": 165
+    },
+    {
+      "area": "Koramangala",
+      "avg_lat": 12.934970961451247,
+      "avg_lon": 77.62541773469388,
+      "risk": "CRITICAL",
+      "crime_count": 441
+    },
+    {
+      "area": "MG Road",
+      "avg_lat": 12.973344452554745,
+      "avg_lon": 77.61012187956204,
+      "risk": "HIGH",
+      "crime_count": 274
+    },
+    {
+      "area": "Malleshwaram",
+      "avg_lat": 13.00206395209581,
+      "avg_lon": 77.56950165868264,
+      "risk": "MEDIUM",
+      "crime_count": 167
+    },
+    {
+      "area": "Marathahalli",
+      "avg_lat": 12.957867104395604,
+      "avg_lon": 77.69781346153846,
+      "risk": "MEDIUM",
+      "crime_count": 182
+    },
+    {
+      "area": "Rajajinagar",
+      "avg_lat": 12.990795288659793,
+      "avg_lon": 77.55273708247422,
+      "risk": "LOW",
+      "crime_count": 97
+    },
+    {
+      "area": "Shivajinagar",
+      "avg_lat": 12.988950832764505,
+      "avg_lon": 77.60011574744027,
+      "risk": "HIGH",
+      "crime_count": 293
+    },
+    {
+      "area": "Silk Board",
+      "avg_lat": 12.91698946511628,
+      "avg_lon": 77.62157686627907,
+      "risk": "MEDIUM",
+      "crime_count": 172
+    },
+    {
+      "area": "Ulsoor",
+      "avg_lat": 12.975808401273886,
+      "avg_lon": 77.62164777070063,
+      "risk": "HIGH",
+      "crime_count": 314
+    },
+    {
+      "area": "Whitefield",
+      "avg_lat": 12.972068342541437,
+      "avg_lon": 77.74838406077347,
+      "risk": "MEDIUM",
+      "crime_count": 181
+    },
+    {
+      "area": "Yelahanka",
+      "avg_lat": 13.104041414893617,
+      "avg_lon": 77.59525375531915,
+      "risk": "LOW",
+      "crime_count": 94
+    }
+  ],
+  "area_risk_map": {
+    "BTM Layout": "HIGH",
+    "Bellandur": "MEDIUM",
+    "Domlur": "MEDIUM",
+    "Electronic City": "LOW",
+    "HSR Layout": "MEDIUM",
+    "Hebbal": "LOW",
+    "Indiranagar": "HIGH",
+    "JP Nagar": "MEDIUM",
+    "Jayanagar": "LOW",
+    "KR Puram": "MEDIUM",
+    "Koramangala": "CRITICAL",
+    "MG Road": "HIGH",
+    "Malleshwaram": "MEDIUM",
+    "Marathahalli": "MEDIUM",
+    "Rajajinagar": "LOW",
+    "Shivajinagar": "HIGH",
+    "Silk Board": "MEDIUM",
+    "Ulsoor": "HIGH",
+    "Whitefield": "MEDIUM",
+    "Yelahanka": "LOW"
+  },
+  "hour_risk_profile": {
+    "0": 1.7103,
+    "1": 1.7895,
+    "2": 1.7391,
+    "3": 1.4815,
+    "4": 1.875,
+    "5": 1.4706,
+    "6": 2.0,
+    "7": 1.7342,
+    "8": 1.7939,
+    "9": 1.8947,
+    "10": 1.9447,
+    "11": 1.8427,
+    "12": 1.6724,
+    "13": 1.852,
+    "14": 1.7783,
+    "15": 1.7241,
+    "16": 1.8818,
+    "17": 1.8273,
+    "18": 1.7766,
+    "19": 1.8152,
+    "20": 1.8065,
+    "21": 1.724,
+    "22": 1.783,
+    "23": 1.7684
+  },
+  "crime_risk_weights": {
+    "Assault": 1.0711,
+    "Burglary": 1.2989,
+    "Chain Snatching": 1.14,
+    "Cybercrime": 2.5368,
+    "Domestic Violence": 1.7476,
+    "Drug Offence": 1.8932,
+    "Eve Teasing": 1.1193,
+    "Fraud": 2.5286,
+    "Hit and Run": 2.3537,
+    "Kidnapping": 1.9286,
+    "Robbery": 1.0171,
+    "Theft": 1.8353,
+    "Trespassing": 1.812,
+    "Vandalism": 2.1061,
+    "Vehicle Theft": 1.6438
+  }
+}
